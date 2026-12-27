@@ -1,0 +1,6 @@
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+httpx[socks]>=0.28.1,<0.29
+python-multipart==0.0.9
+instagrapi==3.2.26
+aiograpi==2.1.25

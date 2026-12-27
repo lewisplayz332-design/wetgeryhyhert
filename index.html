@@ -1,0 +1,808 @@
+<!-- language: HTML/CSS/JS, file: index.html, target: Browser -->
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BINAYAK IG PANEL</title>
+<style>
+  :root {
+    --bg:#f4f4f0; --panel:#fff; --ink:#000; --shadow:4px 4px 0 #000;
+    --radius:12px; --border:2px solid #000;
+    --term-bg:#0b0f0d; --term-green:#8dffb0; --term-yellow:#ffe066;
+    --term-red:#ff7a7a; --term-dim:#5f7a6a; --term-cyan:#66d9ff;
+  }
+  [data-theme="dark"] {
+    --bg:#121412; --panel:#1c1f1c; --ink:#e8f0e8; --shadow:4px 4px 0 #000;
+    --border:2px solid #3a4a3e;
+  }
+  [data-theme="dark"] .card .label,
+  [data-theme="dark"] .section-header .hint,
+  [data-theme="dark"] .id-item .proxy-tag,
+  [data-theme="dark"] .modal-box label,
+  [data-theme="dark"] .modal-status,
+  [data-theme="dark"] .gc-bar .gc-label { color:#9ab09f; }
+  [data-theme="dark"] .search-row input,
+  [data-theme="dark"] .proxy-input,
+  [data-theme="dark"] .modal-box input,
+  [data-theme="dark"] .modal-box textarea,
+  [data-theme="dark"] .modal-box select,
+  [data-theme="dark"] .driver-field-row input,
+  [data-theme="dark"] .driver-field-row select {
+    background:#0f1210; color:#e8f0e8; border-color:#3a4a3e;
+  }
+  [data-theme="dark"] .proxy-row,
+  [data-theme="dark"] .stat-card { background:#161a16; }
+  [data-theme="dark"] .id-item .actions button,
+  [data-theme="dark"] .modal-close,
+  [data-theme="dark"] .proxy-row button { background:#2a302a; color:#e8f0e8; }
+  [data-theme="dark"] .btn-primary { background:#e8f0e8; color:#121412; }
+  [data-theme="dark"] .badge.run { background:#1f4a2e; color:#9f9; }
+  [data-theme="dark"] .badge.stop { background:#2a302a; color:#aaa; }
+  [data-theme="dark"] .badge.cool { background:#4a1f1f; color:#f99; }
+  [data-theme="dark"] .gc-bar button { background:#1f4a2e; color:#e8f0e8; }
+  [data-theme="dark"] .id-item .actions button.gc { background:#1f4a2e; color:#e8f0e8; }
+  [data-theme="dark"] .footer-note { color:#6f8a73; }
+  [data-theme="dark"] .driver-cat { color:#9ab09f; }
+  [data-theme="dark"] .driver-action.selected { background:#e8f0e8; color:#121412; }
+
+  * { box-sizing:border-box; margin:0; padding:0; font-family:'Courier New',monospace; }
+  body { background:var(--bg); color:var(--ink); padding:16px; max-width:1040px; margin:0 auto; display:flex; flex-direction:column; gap:16px; transition:background .2s, color .2s; }
+  .topbar { display:flex; justify-content:space-between; align-items:center; }
+  .topbar .brand { font-weight:bold; font-size:14px; letter-spacing:.5px; }
+  .status-dot { width:10px; height:10px; background:green; border-radius:50%; border:1px solid #000; }
+  .layout { display:grid; grid-template-columns:1fr 340px; gap:16px; align-items:start; }
+  @media (max-width:820px) { .layout { grid-template-columns:1fr; } }
+  .main { display:flex; flex-direction:column; gap:16px; }
+  .side { display:flex; flex-direction:column; gap:12px; position:sticky; top:16px; }
+  .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .card { background:var(--panel); border:var(--border); border-radius:var(--radius); box-shadow:var(--shadow); padding:12px; display:flex; flex-direction:column; gap:4px; }
+  .card .label { font-size:10px; text-transform:uppercase; color:#444; }
+  .card .value { font-size:22px; font-weight:bold; }
+  .section-header { display:flex; justify-content:space-between; align-items:baseline; margin-top:8px; }
+  .section-header h2 { font-size:16px; font-weight:900; }
+  .section-header .hint { font-size:10px; color:#666; text-transform:uppercase; }
+  .search-row { display:flex; gap:8px; }
+  .search-row input { flex:1; border:var(--border); border-radius:var(--radius); padding:10px 12px; font-size:14px; box-shadow:var(--shadow); outline:none; background:var(--panel); color:var(--ink); }
+  .btn-add { background:var(--panel); border:var(--border); border-radius:var(--radius); box-shadow:var(--shadow); padding:10px 14px; font-size:12px; font-weight:bold; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--ink); }
+  .btn-add:active { transform:translate(2px,2px); box-shadow:2px 2px 0 #000; }
+  .empty-state { background:var(--panel); border:var(--border); border-radius:var(--radius); box-shadow:var(--shadow); padding:16px; text-align:center; font-size:13px; line-height:1.4; }
+  .engines-container { background:var(--panel); border:var(--border); border-radius:var(--radius); box-shadow:var(--shadow); padding:12px; display:flex; flex-direction:column; gap:8px; }
+  .eng-label { font-size:12px; font-weight:bold; text-transform:uppercase; color:#444; }
+  [data-theme="dark"] .eng-label { color:#9ab09f; }
+  .engine-btn { background:var(--panel); border:var(--border); border-radius:var(--radius); box-shadow:2px 2px 0 #000; padding:10px; font-size:13px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; color:var(--ink); }
+  .engine-btn:active { transform:translate(2px,2px); box-shadow:0 0 0 #000; }
+  .id-list { display:flex; flex-direction:column; gap:8px; }
+  .id-item { background:var(--panel); border:var(--border); border-radius:var(--radius); box-shadow:var(--shadow); padding:10px 12px; display:flex; flex-direction:column; gap:8px; font-size:13px; }
+  .id-item .info { display:flex; flex-direction:column; gap:2px; }
+  .id-item .username { font-weight:bold; }
+  .id-item .proxy-tag, .id-item .gc-tag { font-size:10px; color:#666; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .id-item .gc-tag { color:#1a6; }
+  [data-theme="dark"] .id-item .gc-tag { color:#5fd68a; }
+  .id-item .actions { display:grid; grid-template-columns:repeat(5, 1fr); gap:4px; width:100%; }
+  .id-item .actions button { background:#eee; border:1px solid #000; border-radius:6px; padding:5px 2px; font-size:9px; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:center; color:#000; }
+  .id-item .actions button:active { transform:translate(1px,1px); }
+  .id-item .actions button.gc { background:#cfe; font-weight:bold; }
+  .proxy-panel { background:var(--panel); border:var(--border); border-radius:var(--radius); box-shadow:var(--shadow); padding:12px; display:flex; flex-direction:column; gap:8px; }
+  .proxy-panel h3 { font-size:13px; text-transform:uppercase; }
+  .proxy-input { border:var(--border); border-radius:8px; padding:8px 10px; font-size:12px; outline:none; background:var(--panel); color:var(--ink); font-family:inherit; resize:vertical; }
+  .proxy-row { display:flex; justify-content:space-between; align-items:center; background:#fafafa; border:1px solid #000; border-radius:8px; padding:6px 8px; font-size:11px; gap:6px; }
+  [data-theme="dark"] .proxy-row { border-color:#3a4a3e; }
+  .proxy-row .proxy-str { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:160px; }
+  .proxy-row button { background:#fff; border:1px solid #000; border-radius:6px; padding:2px 6px; cursor:pointer; font-size:10px; color:#000; }
+  [data-theme="dark"] .proxy-row button { border-color:#3a4a3e; }
+  .btn-primary { background:var(--ink); color:#fff; border:var(--border); border-radius:8px; padding:8px 10px; font-size:12px; font-weight:bold; cursor:pointer; }
+  [data-theme="dark"] .btn-primary { color:#121412; }
+  .gc-bar { background:var(--panel); border:var(--border); border-radius:var(--radius); box-shadow:var(--shadow); padding:10px 12px; display:flex; align-items:center; gap:8px; font-size:12px; }
+  .gc-bar .gc-label { font-weight:bold; text-transform:uppercase; font-size:11px; color:#444; white-space:nowrap; }
+  .gc-bar .gc-val { flex:1; font-size:11px; color:#1a6; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .gc-bar button { background:#cfe; border:2px solid #000; border-radius:8px; padding:6px 10px; font-size:11px; font-weight:bold; cursor:pointer; color:#000; }
+  .footer-note { text-align:center; font-size:10px; color:#888; }
+
+  .stats-panel { background:var(--panel); border:var(--border); border-radius:var(--radius); box-shadow:var(--shadow); padding:12px; display:flex; flex-direction:column; gap:8px; }
+  .stats-panel h3 { font-size:13px; text-transform:uppercase; }
+  .stat-card { border:1px solid #000; border-radius:8px; padding:8px; font-size:11px; display:flex; flex-direction:column; gap:3px; background:#fafafa; }
+  [data-theme="dark"] .stat-card { border-color:#3a4a3e; }
+  .stat-card .u { font-weight:bold; font-size:12px; }
+  .stat-card .row { display:flex; justify-content:space-between; }
+  .stat-card .badge { font-size:9px; padding:1px 5px; border-radius:4px; border:1px solid #000; font-weight:bold; color:#000; }
+  .badge.run { background:#cfe; }
+  .badge.stop { background:#eee; }
+  .badge.cool { background:#fdd; }
+  .stat-card .bar { height:4px; background:#e0e0e0; border-radius:2px; overflow:hidden; }
+  .stat-card .bar > div { height:100%; background:#1a6; width:0%; transition:width .3s; }
+
+  .term-panel { background:var(--term-bg); border:2px solid #000; border-radius:var(--radius); box-shadow:4px 4px 0 #000; display:flex; flex-direction:column; overflow:hidden; }
+  .term-head { display:flex; justify-content:space-between; align-items:center; padding:8px 10px; background:#141a16; border-bottom:1px solid #223; color:#cfe; font-size:11px; text-transform:uppercase; letter-spacing:.5px; }
+  .term-head .dots { display:flex; gap:5px; }
+  .term-head .dots span { width:8px; height:8px; border-radius:50%; display:inline-block; border:1px solid #000; }
+  .term-head .dots span:nth-child(1){ background:#ff5f56; }
+  .term-head .dots span:nth-child(2){ background:#ffbd2e; }
+  .term-head .dots span:nth-child(3){ background:#27c93f; }
+  .term-body { height:300px; overflow-y:auto; padding:8px 10px; font-size:10px; line-height:1.45; white-space:pre-wrap; word-break:break-all; color:var(--term-green); background:var(--term-bg); }
+  .term-body::-webkit-scrollbar { width:6px; }
+  .term-body::-webkit-scrollbar-thumb { background:#2a3a30; border-radius:3px; }
+  .term-line { display:flex; gap:6px; }
+  .term-ts { color:var(--term-dim); flex-shrink:0; }
+  .term-tag { color:var(--term-cyan); flex-shrink:0; }
+  .term-msg { color:inherit; }
+  .term-line.warn .term-msg { color:var(--term-yellow); }
+  .term-line.error .term-msg { color:var(--term-red); }
+  .term-line.info .term-msg { color:var(--term-green); }
+
+  .theme-toggle { display:flex; align-items:center; justify-content:center; gap:6px; background:var(--panel); border:var(--border); border-radius:10px; box-shadow:2px 2px 0 #000; padding:6px 10px; font-size:11px; font-weight:bold; cursor:pointer; color:var(--ink); user-select:none; }
+  .theme-toggle:active { transform:translate(1px,1px); box-shadow:1px 1px 0 #000; }
+  .theme-toggle .ico { font-size:14px; }
+
+  .driver-tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; }
+  .driver-tab { border:2px solid #000; background:var(--panel); color:var(--ink); border-radius:8px; padding:6px 4px; font-size:10px; font-weight:bold; cursor:pointer; text-transform:lowercase; }
+  .driver-tab.active { background:var(--ink); color:var(--panel); }
+  .driver-actions { display:flex; flex-direction:column; gap:6px; }
+  .driver-cat { font-size:9px; text-transform:uppercase; letter-spacing:.5px; color:#666; margin-top:4px; }
+  .driver-action { border:2px solid #000; background:var(--panel); color:var(--ink); border-radius:8px; padding:8px; text-align:left; cursor:pointer; display:flex; flex-direction:column; gap:2px; }
+  .driver-action.selected { background:var(--ink); color:var(--panel); }
+  .driver-action .name { font-size:11px; font-weight:bold; }
+  .driver-action .desc { font-size:9px; opacity:.7; }
+  .driver-field-row { display:flex; flex-direction:column; gap:3px; }
+  .driver-field-row label { font-size:9px; text-transform:uppercase; color:#666; }
+  [data-theme="dark"] .driver-field-row label { color:#9ab09f; }
+  .driver-field-row input, .driver-field-row select { border:2px solid #000; border-radius:8px; padding:7px 8px; font-size:11px; background:var(--panel); color:var(--ink); }
+  #driver-status { font-size:10px; min-height:14px; color:#666; }
+
+  .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:9999; align-items:center; justify-content:center; backdrop-filter:blur(2px); }
+  .modal-box { background:var(--panel); color:var(--ink); border:2px solid #000; border-radius:12px; box-shadow:6px 6px 0 #000; padding:16px; width:340px; max-width:92vw; display:flex; flex-direction:column; gap:10px; }
+  .modal-box h3 { font-size:14px; text-transform:uppercase; letter-spacing:.5px; }
+  .modal-box label { font-size:10px; color:#444; text-transform:uppercase; }
+  .modal-box input, .modal-box textarea, .modal-box select { border:2px solid #000; border-radius:8px; padding:8px; font-size:12px; outline:none; font-family:inherit; background:var(--panel); color:var(--ink); }
+  .modal-box textarea { resize:vertical; }
+  .modal-row { display:flex; gap:8px; }
+  .modal-row .btn-primary { flex:1; }
+  .modal-close { border:2px solid #000; background:#eee; border-radius:8px; padding:8px 10px; font-weight:bold; cursor:pointer; color:#000; }
+  .modal-status { font-size:11px; color:#666; min-height:14px; }
+</style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="brand">BINAYAK IG PANEL ~/</div>
+    <div class="status-dot" id="conn-dot"></div>
+  </div>
+
+  <div class="layout">
+    <div class="main">
+      <div class="grid-2">
+        <div class="card"><div class="label">Total IDs</div><div class="value" id="total-ids">0</div></div>
+        <div class="card"><div class="label">Active IDs</div><div class="value" id="active-ids">0</div></div>
+        <div class="card"><div class="label">Uptime</div><div class="value" id="uptime">00:00:00</div></div>
+        <div class="card"><div class="label">Version</div><div class="value" style="font-size:16px;">INSTAGRAM</div></div>
+      </div>
+
+      <div class="gc-bar">
+        <span class="gc-label">Group Chat URL</span>
+        <span class="gc-val" id="gc-global-val">not set</span>
+        <button id="gc-global-btn">SET GC URL</button>
+      </div>
+
+      <div class="section-header">
+        <h2>Instagram IDs</h2>
+        <span class="hint">Your IDs are shown here</span>
+      </div>
+
+      <div class="search-row">
+        <input type="text" id="search-input" placeholder="Search ID...">
+        <button class="btn-add" id="add-id-btn"><span>+</span><span>ADD ID</span></button>
+      </div>
+
+      <div class="id-list" id="id-list"></div>
+
+      <div class="proxy-panel">
+        <h3>Proxies</h3>
+        <textarea id="proxy-input" class="proxy-input" rows="4" placeholder="paste proxies — one per line — for a rotating pool"></textarea>
+        <button class="btn-primary" id="add-proxy-btn">ADD PROXY</button>
+        <div id="proxy-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+      </div>
+
+      <div class="engines-container">
+        <div class="eng-label">Engines</div>
+        <button class="engine-btn" data-engine="ID LOGIN"><span>🔑</span> ID LOGIN</button>
+        <button class="engine-btn" data-engine="SPAM ENGINE"><span>💬</span> SPAM ENGINE</button>
+        <button class="engine-btn" data-engine="PHOTO SENDER"><span>📸</span> PHOTO SENDER</button>
+        <button class="engine-btn" data-engine="GCPFP"><span>🖼️</span> GCPFP</button>
+        <button class="engine-btn" data-engine="GCNC LOCK"><span>🔒</span> GCNC LOCK</button>
+        <button class="engine-btn" data-engine="GC CREATOR"><span>🆕</span> GC CREATOR</button>
+      </div>
+
+      <div class="footer-note" id="footer-note">connecting...</div>
+    </div>
+
+    <div class="side">
+      <button class="theme-toggle" id="theme-toggle" title="Toggle light/dark">
+        <span class="ico" id="theme-ico">🌙</span>
+        <span id="theme-label">DARK</span>
+      </button>
+
+      <div class="stats-panel">
+        <h3>Live Stats</h3>
+        <div id="stats-list" style="display:flex; flex-direction:column; gap:8px;">
+          <div style="font-size:11px;color:#888;">no active loops</div>
+        </div>
+      </div>
+
+      <div class="term-panel">
+        <div class="term-head">
+          <span>Terminal</span>
+          <div class="dots"><span></span><span></span><span></span></div>
+        </div>
+        <div class="term-body" id="term"></div>
+      </div>
+
+      <div class="stats-panel" id="driver-panel">
+        <h3>Instagram Engines</h3>
+        <div class="driver-tabs">
+          <button class="driver-tab active" data-driver="instagrapi">instagrapi</button>
+          <button class="driver-tab" data-driver="aiograpi">aiograpi</button>
+          <button class="driver-tab" data-driver="igrapiweb">igrapiweb</button>
+        </div>
+        <div id="driver-actions" class="driver-actions"></div>
+        <div class="driver-field-row">
+          <label>Session Account</label>
+          <select id="driver-account"></select>
+        </div>
+        <div class="driver-field-row">
+          <label>Groupchat ID</label>
+          <input type="text" id="driver-thread" placeholder="numeric thread id from /direct/t/…">
+        </div>
+        <div class="driver-field-row">
+          <label>Hater Name</label>
+          <input type="text" id="driver-text" placeholder="e.g. TMKC">
+        </div>
+        <button class="btn-primary" id="driver-dispatch-btn">Run Engine</button>
+        <div id="driver-status"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="login-modal">
+    <div class="modal-box">
+      <h3>ID LOGIN</h3>
+      <label>Username</label>
+      <input type="text" id="login-username" placeholder="username">
+      <label>Password</label>
+      <input type="password" id="login-password" placeholder="password">
+      <label>Device ID (optional)</label>
+      <input type="text" id="login-device" placeholder="blank = auto">
+      <div class="modal-row">
+        <button class="btn-primary" id="login-submit-btn">AUTHENTICATE</button>
+        <button class="modal-close" data-close="login-modal">✕</button>
+      </div>
+      <div class="modal-status" id="login-status"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="spam-modal">
+    <div class="modal-box">
+      <h3>SPAM ENGINE</h3>
+      <label>Hater Name</label>
+      <input type="text" id="spam-hater" placeholder="e.g. TMKC">
+      <div class="modal-row">
+        <button class="btn-primary" id="spam-submit-btn">START / TOGGLE</button>
+        <button class="modal-close" data-close="spam-modal">✕</button>
+      </div>
+      <div class="modal-status" id="spam-status"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="photo-modal">
+    <div class="modal-box">
+      <h3>PHOTO SENDER — Loop</h3>
+      <label>Photo</label>
+      <input type="file" id="photo-file" accept="image/*">
+      <div class="modal-row">
+        <button class="btn-primary" id="photo-submit-btn">UPLOAD + START</button>
+        <button class="modal-close" data-close="photo-modal">✕</button>
+      </div>
+      <div class="modal-status" id="photo-status"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="gcpfp-modal">
+    <div class="modal-box">
+      <h3>GCPFP — Group Icon</h3>
+      <label>Image</label>
+      <input type="file" id="gcpfp-file" accept="image/*">
+      <div class="modal-row">
+        <button class="btn-primary" id="gcpfp-submit-btn">UPLOAD + START</button>
+        <button class="modal-close" data-close="gcpfp-modal">✕</button>
+      </div>
+      <div class="modal-status" id="gcpfp-status"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="gcnc-modal">
+    <div class="modal-box">
+      <h3>GCNC LOCK</h3>
+      <label>Hater Name</label>
+      <input type="text" id="gcnc-hater" placeholder="e.g. TEST">
+      <div class="modal-row">
+        <button class="btn-primary" id="gcnc-submit-btn">START / TOGGLE</button>
+        <button class="modal-close" data-close="gcnc-modal">✕</button>
+      </div>
+      <div class="modal-status" id="gcnc-status"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="gc-modal">
+    <div class="modal-box">
+      <h3>GC CREATOR</h3>
+      <label>Session Account</label>
+      <select id="gc-account"></select>
+      <label>Usernames (min 3, comma / space)</label>
+      <textarea id="gc-users" rows="3" placeholder="@user1, @user2, @user3"></textarea>
+      <label>Hater Name (group title)</label>
+      <input type="text" id="gc-title" placeholder="e.g. TMKC">
+      <label>How Many Groups</label>
+      <input type="number" id="gc-count" value="1" min="1" max="50">
+      <div class="modal-row">
+        <button class="btn-primary" id="gc-submit-btn">CREATE</button>
+        <button class="modal-close" data-close="gc-modal">✕</button>
+      </div>
+      <div class="modal-status" id="gc-status"></div>
+    </div>
+  </div>
+
+<script>
+  const state = { accounts: [], proxies: [], gcGlobalUrl: '', uptimeSeconds: 0, stats: [] };
+  const $ = id => document.getElementById(id);
+  const totalIdsEl = $('total-ids'), activeIdsEl = $('active-ids'), uptimeEl = $('uptime');
+  const searchInput = $('search-input'), addIdBtn = $('add-id-btn'), idListEl = $('id-list');
+  const proxyInput = $('proxy-input'), addProxyBtn = $('add-proxy-btn'), proxyListEl = $('proxy-list');
+  const gcGlobalVal = $('gc-global-val'), gcGlobalBtn = $('gc-global-btn');
+  const connDot = $('conn-dot'), footerNote = $('footer-note');
+  const statsListEl = $('stats-list');
+  const termEl = $('term');
+
+  const fmt = s => `${String(Math.floor(s/3600)).padStart(2,'0')}:${String(Math.floor((s%3600)/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+  setInterval(() => { state.uptimeSeconds++; uptimeEl.textContent = fmt(state.uptimeSeconds); }, 1000);
+
+  async function api(path, opts = {}) {
+    const res = await fetch(path, { headers: { 'Content-Type': 'application/json' }, ...opts });
+    if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(e.detail || `HTTP ${res.status}`); }
+    return res.json();
+  }
+
+  const themeToggle = $('theme-toggle');
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    $('theme-ico').textContent = theme === 'dark' ? '☀️' : '🌙';
+    $('theme-label').textContent = theme === 'dark' ? 'LIGHT' : 'DARK';
+    localStorage.setItem('ig_theme', theme);
+  }
+  applyTheme(localStorage.getItem('ig_theme') || 'light');
+  themeToggle.onclick = () => applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+
+  function appendTerm(entry) {
+    const line = document.createElement('div');
+    line.className = `term-line ${entry.level || 'info'}`;
+    const t = new Date(entry.ts * 1000).toLocaleTimeString();
+    line.innerHTML = `<span class="term-ts">${t}</span><span class="term-tag">[${entry.tag || 'log'}]</span><span class="term-msg"></span>`;
+    line.querySelector('.term-msg').textContent = entry.msg || '';
+    termEl.appendChild(line);
+    termEl.scrollTop = termEl.scrollHeight;
+    while (termEl.childNodes.length > 500) termEl.removeChild(termEl.firstChild);
+  }
+  function uiLog(tag, msg, level = 'info') { appendTerm({ ts: Date.now() / 1000, level, tag, msg }); }
+
+  (async function connectTerm() {
+    try {
+      const res = await fetch('/api/logs/stream');
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = '';
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        const parts = buf.split('\n\n');
+        buf = parts.pop();
+        for (const p of parts) {
+          const line = p.trim();
+          if (!line.startsWith('data:')) continue;
+          try { appendTerm(JSON.parse(line.slice(5).trim())); } catch {}
+        }
+      }
+    } catch (e) { uiLog('term', `stream error: ${e.message}`, 'error'); }
+  })();
+
+  function renderAccounts() {
+    const q = searchInput.value.trim().toLowerCase();
+    const list = state.accounts.filter(a => a.username.toLowerCase().includes(q));
+    totalIdsEl.textContent = state.accounts.length;
+    activeIdsEl.textContent = state.accounts.filter(a => a.active).length;
+    if (!list.length) { idListEl.innerHTML = `<div class="empty-state">No Instagram IDs shown yet. Click + ADD ID to log in an account.</div>`; return; }
+    idListEl.innerHTML = list.map(a => {
+      const proxy = state.proxies.find(p => p.id === a.proxy_id);
+      const hasSession = a.sessionid ? '🔐' : '🔓';
+      const tid = a.thread_id || (a.gc_url || state.gcGlobalUrl || '').split('/direct/t/')[1]?.split('/')[0] || '';
+      const st = state.stats.find(s => s.account_id === a.id);
+      const loopTag = st?.running
+        ? `<div class="gc-tag" style="color:#b80;">${(st.kind || '').toUpperCase()} running — ${st.renames || 0} renames / ${st.dm_sent || 0} dms / ${st.gcpfp_sets || 0} icons / ${st.photos_sent || 0} photos</div>` : '';
+      return `<div class="id-item">
+        <div class="info">
+          <div class="username">@${a.username} ${a.active ? '🟢' : '🔴'} ${hasSession}</div>
+          <div class="proxy-tag">${proxy ? `proxy: ${proxy.display}` : 'no proxy'}</div>
+          ${tid ? `<div class="gc-tag" title="${tid}">thread: ${tid}</div>` : '<div class="gc-tag" style="color:#999;">thread: not set</div>'}
+          ${loopTag}
+        </div>
+        <div class="actions">
+          <button onclick="setSession('${a.id}')">Session</button>
+          <button onclick="bindProxy('${a.id}')">Proxy</button>
+          <button class="gc" onclick="setThread('${a.id}')">Thread</button>
+          <button onclick="toggleAccount('${a.id}')">${a.active ? 'Pause' : 'Start'}</button>
+          <button onclick="deleteAccount('${a.id}')">✕</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function renderProxies() {
+    if (!state.proxies.length) { proxyListEl.innerHTML = `<div style="font-size:11px;color:#888;">No proxies added.</div>`; return; }
+    proxyListEl.innerHTML = state.proxies.map(p => `
+      <div class="proxy-row">
+        <span class="proxy-str" title="${p.display}">${p.display}</span>
+        <div style="display:flex;gap:4px;">
+          <button onclick="testProxy('${p.id}')">test</button>
+          <button onclick="deleteProxy('${p.id}')">✕</button>
+        </div>
+      </div>`).join('');
+  }
+
+  function renderStats() {
+    if (!state.stats.length) { statsListEl.innerHTML = `<div style="font-size:11px;color:#888;">no active loops</div>`; return; }
+    statsListEl.innerHTML = state.stats.map(s => {
+      const badge = s.cooldown_sec > 0
+        ? `<span class="badge cool">backoff ${s.cooldown_sec}s</span>`
+        : s.running ? `<span class="badge run">RUNNING</span>` : `<span class="badge stop">idle</span>`;
+      const total = s.renames + s.dm_sent + s.errors + 1;
+      const okPct = Math.round(((s.renames + s.dm_sent) / total) * 100);
+      const cadence = s.running ? `${s.interval_sec || '?'}s ±${s.jitter_sec || '?'}s` : 'idle';
+      return `<div class="stat-card">
+        <div class="row"><span class="u">@${s.username}</span>${badge}</div>
+        <div class="row"><span>cadence</span><span>${cadence}</span></div>
+        <div class="row"><span>renames</span><span>${s.renames}</span></div>
+        <div class="row"><span>dms</span><span>${s.dm_sent}</span></div>
+        <div class="row"><span>icons</span><span>${s.gcpfp_sets || 0}</span></div>
+        <div class="row"><span>photos</span><span>${s.photos_sent || 0}</span></div>
+        <div class="row"><span>errors</span><span>${s.errors}</span></div>
+        <div class="row"><span>thread</span><span>${s.thread_ok === null ? '?' : s.thread_ok ? 'OK' : 'DEAD'}</span></div>
+        <div class="row"><span>recovered</span><span>${s.recovered_total || 0}</span></div>
+        <div class="row"><span>rec-attempts</span><span>${s.recover_attempts || 0}</span></div>
+        <div class="row"><span>session</span><span>${s.session_ok ? 'HEALTHY' : 'CHECK'}</span></div>
+        <div class="row"><span>throttle</span><span>${s.throttle_streak ? '×' + s.throttle_streak : 'ok'}</span></div>
+        <div class="row"><span>next in</span><span>${s.next_in_sec ? s.next_in_sec + 's' : '—'}</span></div>
+        <div class="row"><span>status</span><span>${s.last_status || '—'}</span></div>
+        <div class="bar"><div style="width:${okPct}%"></div></div>
+      </div>`;
+    }).join('');
+  }
+
+  function renderGcGlobal() {
+    gcGlobalVal.textContent = state.gcGlobalUrl || 'not set';
+    gcGlobalVal.title = state.gcGlobalUrl || '';
+  }
+
+  function refreshDriverAccounts() {
+    const opts = state.accounts.filter(a => a.sessionid).map(a => `<option value="${a.id}">@${a.username}</option>`).join('');
+    $('driver-account').innerHTML = opts || '<option value="">no session account</option>';
+  }
+
+  async function reload() {
+    state.accounts = await api('/api/accounts');
+    state.proxies = await api('/api/proxies');
+    try { const g = await api('/api/gc-url'); state.gcGlobalUrl = g.url || ''; } catch {}
+    try { state.stats = await api('/api/stats'); } catch { state.stats = []; }
+    renderAccounts(); renderProxies(); renderGcGlobal(); renderStats(); refreshDriverAccounts();
+  }
+  setInterval(async () => { try { state.stats = await api('/api/stats'); renderStats(); } catch {} }, 2000);
+
+  function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+  function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+  document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closeModal(b.dataset.close));
+  document.querySelectorAll('.modal-overlay').forEach(o => { o.addEventListener('click', e => { if (e.target === o) o.style.display = 'none'; }); });
+
+  gcGlobalBtn.onclick = async () => {
+    const url = prompt('Global group chat URL:', state.gcGlobalUrl || '');
+    if (url === null) return;
+    try {
+      const r = await api('/api/gc-url', { method: 'POST', body: JSON.stringify({ url }) });
+      state.gcGlobalUrl = r.url || url; renderGcGlobal(); renderAccounts();
+      uiLog('gc-url', `global gc url saved: ${url.slice(0, 50)}`);
+    } catch (e) { alert(`gc url failed: ${e.message}`); }
+  };
+
+  addIdBtn.onclick = async () => {
+    const sessionid = prompt('sessionid cookie:');
+    if (!sessionid?.trim()) return alert('sessionid required');
+    try {
+      const acc = await api('/api/accounts', { method: 'POST', body: JSON.stringify({ sessionid: sessionid.trim(), active: true }) });
+      await reload();
+      uiLog('add-id', `@${acc.username} added`);
+      const thread = prompt('Group chat URL or thread id (set once — blank to skip):', '');
+      if (thread && thread.trim()) {
+        await api(`/api/accounts/${acc.id}/thread`, { method: 'POST', body: JSON.stringify({ thread: thread.trim() }) });
+        await reload();
+        uiLog('thread', `@${acc.username} thread set`);
+      }
+    } catch (e) { alert(`add failed: ${e.message}`); }
+  };
+
+  window.setSession = async (id) => {
+    const sessionid = prompt('sessionid:'); if (!sessionid) return;
+    const csrftoken = prompt('csrftoken (optional):') || '';
+    const ds_user_id = prompt('ds_user_id (optional):') || '';
+    const device_id = prompt('device_id (optional):') || '';
+    await api(`/api/accounts/${id}/session`, { method: 'POST', body: JSON.stringify({ sessionid, csrftoken, ds_user_id, device_id }) });
+    await reload(); uiLog('session', 'session updated');
+  };
+
+  window.setThread = async (id) => {
+    const acc = state.accounts.find(a => a.id === id);
+    const cur = acc?.thread_id || acc?.gc_url || '';
+    const t = prompt('Group chat URL or thread id (set once):', cur);
+    if (t === null) return;
+    await api(`/api/accounts/${id}/thread`, { method: 'POST', body: JSON.stringify({ thread: t }) });
+    await reload(); uiLog('thread', `@${acc.username} thread set`);
+  };
+
+  window.bindProxy = async (id) => {
+    if (!state.proxies.length) return alert('Add a proxy first.');
+    const idx = prompt(state.proxies.map((p, i) => `${i}: ${p.display}`).join('\n'));
+    if (idx === null) return;
+    const proxy = state.proxies[Number(idx)]; if (!proxy) return alert('invalid');
+    await api(`/api/accounts/${id}/proxy`, { method: 'POST', body: JSON.stringify({ proxy_id: proxy.id }) });
+    await reload(); uiLog('proxy', `bound ${proxy.display}`);
+  };
+
+  window.toggleAccount = async (id) => { await api(`/api/accounts/${id}/toggle`, { method: 'POST' }); await reload(); };
+  window.deleteAccount = async (id) => { await api(`/api/accounts/${id}`, { method: 'DELETE' }); await reload(); };
+
+  addProxyBtn.onclick = async () => {
+    const raw = proxyInput.value.trim();
+    if (!raw) return;
+    const acc = state.accounts.find(a => a.active) || state.accounts[0];
+    if (!acc) return alert('Add an ID first (sessionid) before adding proxies.');
+    if (raw.includes('\n')) {
+      try {
+        const res = await api(`/api/accounts/${acc.id}/proxy-pool/raw`, { method: 'POST', body: JSON.stringify({ raw }) });
+        proxyInput.value = '';
+        await reload();
+        uiLog('proxy', `${res.count} proxies added as rotating pool for @${acc.username}`);
+        alert(`${res.count} proxies registered — @${acc.username} will rotate through them on errors/429`);
+      } catch (e) { alert(`pool failed: ${e.message}`); }
+      return;
+    }
+    try {
+      await api('/api/proxies', { method: 'POST', body: JSON.stringify({ raw }) });
+      proxyInput.value = ''; await reload();
+      uiLog('proxy', 'proxy added');
+    } catch (e) { alert(e.message); }
+  };
+  window.deleteProxy = async (id) => { await api(`/api/proxies/${id}`, { method: 'DELETE' }); await reload(); };
+  window.testProxy = async (id) => { const r = await api(`/api/proxies/${id}/test`); alert(r.ok ? `live — IP ${r.ip}` : `dead — ${r.error}`); };
+
+  searchInput.oninput = renderAccounts;
+
+  // ID LOGIN modal
+  document.getElementById('login-submit-btn').onclick = async () => {
+    const modal = $('login-modal'); const accountId = modal.dataset.accountId;
+    const username = $('login-username').value.trim(), password = $('login-password').value, device_id = $('login-device').value.trim();
+    const status = $('login-status');
+    if (!username) return status.textContent = 'username required';
+    if (!password) return status.textContent = 'password required';
+    status.textContent = 'authenticating...'; uiLog('auth', `ID LOGIN attempt @${username}`);
+    try {
+      const res = await api('/api/engine', { method: 'POST', body: JSON.stringify({ engine: 'ID LOGIN', account_id: accountId, payload: { username, password, device_id } }) });
+      if (res.logged_in) { status.textContent = 'authenticated — session saved'; uiLog('auth', `ID LOGIN ok @${username}`); await reload(); setTimeout(() => closeModal('login-modal'), 700); }
+      else { status.textContent = `failed: ${(res.error || res.body || '').slice(0, 80)}`; uiLog('auth', `ID LOGIN failed @${username} — ${res.error || res.http_status}`, 'error'); }
+    } catch (e) { status.textContent = `error: ${e.message}`; }
+  };
+
+  // SPAM ENGINE modal
+  document.getElementById('spam-submit-btn').onclick = async () => {
+    const accountId = $('spam-modal').dataset.accountId;
+    const hater = $('spam-hater').value.trim();
+    const status = $('spam-status');
+    if (!hater) return status.textContent = 'hater name required';
+    const acc = state.accounts.find(a => a.id === accountId);
+    const tid = acc?.thread_id || (acc?.gc_url || state.gcGlobalUrl || '').split('/direct/t/')[1]?.split('/')[0];
+    if (!tid) return status.textContent = 'no thread set — click Thread on the account card once';
+    status.textContent = 'starting...'; uiLog('spam', `SPAM ENGINE — hater: ${hater}`);
+    try {
+      const st = await api(`/api/accounts/${accountId}/loop/status`);
+      if (st.running && st.cfg?.kind === 'dm') { await api(`/api/accounts/${accountId}/loop/stop`, { method: 'POST' }); status.textContent = 'loop stopped'; uiLog('spam', 'SPAM ENGINE stopped'); await reload(); return; }
+      const res = await api('/api/loop/start', { method: 'POST', body: JSON.stringify({ engine: 'SPAM ENGINE', account_id: accountId, payload: { hater } }) });
+      status.textContent = `started — 1 msg / ~${res.interval_sec || 180}s ±${res.jitter_sec || 40}s`;
+      uiLog('spam', `SPAM ENGINE started — ${res.interval_sec || 180}s ±${res.jitter_sec || 40}s`); await reload();
+    } catch (e) { status.textContent = `error: ${e.message}`; uiLog('spam', e.message, 'error'); }
+  };
+
+  // PHOTO SENDER modal
+  document.getElementById('photo-submit-btn').onclick = async () => {
+    const accountId = $('photo-modal').dataset.accountId;
+    const file = $('photo-file').files[0];
+    const status = $('photo-status');
+    const acc = state.accounts.find(a => a.id === accountId);
+    const tid = acc?.thread_id || (acc?.gc_url || state.gcGlobalUrl || '').split('/direct/t/')[1]?.split('/')[0];
+    if (!tid) return status.textContent = 'no thread set — click Thread on the account card once';
+    if (!file) return status.textContent = 'photo required';
+    status.textContent = 'uploading...'; uiLog('photo', `uploading photo for account ${accountId}`);
+    const fd = new FormData(); fd.append('file', file); fd.append('thread_url', tid);
+    try {
+      const up = await fetch(`/api/accounts/${accountId}/photo/upload`, { method: 'POST', body: fd });
+      if (!up.ok) { status.textContent = `upload failed: ${up.status}`; return; }
+      const res = await api(`/api/accounts/${accountId}/photo/start`, { method: 'POST' });
+      status.textContent = `loop running — 1 photo / ~${res.interval_sec}s ±${res.jitter_sec}s`;
+      uiLog('photo', `PHOTO SENDER started — ${res.interval_sec}s ±${res.jitter_sec}s`);
+      await reload();
+    } catch (e) { status.textContent = `error: ${e.message}`; uiLog('photo', e.message, 'error'); }
+  };
+
+  // GCPFP modal
+  document.getElementById('gcpfp-submit-btn').onclick = async () => {
+    const accountId = $('gcpfp-modal').dataset.accountId;
+    const file = $('gcpfp-file').files[0];
+    const status = $('gcpfp-status');
+    const acc = state.accounts.find(a => a.id === accountId);
+    const tid = acc?.thread_id || (acc?.gc_url || state.gcGlobalUrl || '').split('/direct/t/')[1]?.split('/')[0];
+    if (!tid) return status.textContent = 'no thread set — click Thread on the account card once';
+    if (!file) return status.textContent = 'image required';
+    status.textContent = 'uploading...'; uiLog('gcpfp', `uploading image for thread ${tid}`);
+    const fd = new FormData(); fd.append('file', file); fd.append('thread_id', tid);
+    try {
+      const up = await fetch(`/api/accounts/${accountId}/gcpfp/upload`, { method: 'POST', body: fd });
+      if (!up.ok) { status.textContent = `upload failed: ${up.status}`; return; }
+      await api(`/api/accounts/${accountId}/gcpfp/start`, { method: 'POST' });
+      status.textContent = 'loop running — every 60s back-to-back';
+      uiLog('gcpfp', `icon loop started for @${acc?.username || accountId}`);
+      await reload(); setTimeout(() => closeModal('gcpfp-modal'), 800);
+    } catch (e) { status.textContent = `error: ${e.message}`; uiLog('gcpfp', e.message, 'error'); }
+  };
+
+  // GCNC LOCK modal
+  document.getElementById('gcnc-submit-btn').onclick = async () => {
+    const accountId = $('gcnc-modal').dataset.accountId;
+    const hater = $('gcnc-hater').value.trim();
+    const status = $('gcnc-status');
+    if (!hater) return status.textContent = 'hater name required';
+    const acc = state.accounts.find(a => a.id === accountId);
+    const tid = acc?.thread_id || (acc?.gc_url || state.gcGlobalUrl || '').split('/direct/t/')[1]?.split('/')[0];
+    if (!tid) return status.textContent = 'no thread set — click Thread on the account card once';
+    uiLog('gcnc', `GCNC LOCK toggle — hater: ${hater}`);
+    try {
+      const st = await api(`/api/accounts/${accountId}/loop/status`);
+      if (st.running && st.cfg?.kind === 'rename') { await api(`/api/accounts/${accountId}/loop/stop`, { method: 'POST' }); status.textContent = 'loop stopped'; uiLog('gcnc', 'GCNC LOCK stopped'); await reload(); return; }
+      status.textContent = 'starting...';
+      const res = await api('/api/engine', { method: 'POST', body: JSON.stringify({ engine: 'GCNC LOCK', account_id: accountId, payload: { hater } }) });
+      status.textContent = `started — ~${res.interval_sec || 90}s ±${res.jitter_sec || 25}s`;
+      uiLog('gcnc', `GCNC LOCK started — hater ${hater}, ${res.interval_sec || 90}s ±${res.jitter_sec || 25}s`); await reload();
+    } catch (e) { status.textContent = `error: ${e.message}`; uiLog('gcnc', e.message, 'error'); }
+  };
+
+  // GC CREATOR modal
+  document.getElementById('gc-submit-btn').onclick = async () => {
+    const account_id = $('gc-account').value;
+    const usernames = $('gc-users').value.split(/[,\n\s]+/).map(u => u.replace(/^@/, '').trim()).filter(Boolean);
+    const hater = $('gc-title').value.trim() || 'New Group';
+    const count = parseInt($('gc-count').value, 10) || 1;
+    const status = $('gc-status');
+    if (usernames.length < 3) return status.textContent = `minimum 3 usernames required (got ${usernames.length})`;
+    if (count < 1) return status.textContent = 'count must be >= 1';
+    status.textContent = `resolving ${usernames.length} usernames...`;
+    uiLog('gc', `GC CREATOR start — ${usernames.length} users, ${count} groups`);
+    try {
+      const res = await api('/api/gc/create', { method: 'POST', body: JSON.stringify({ account_id, usernames, title: hater, count }) });
+      const c = res.created?.length || 0, f = res.failed?.length || 0;
+      status.textContent = `created ${c}/${res.requested} groups` + (f ? `, ${f} failed` : '') + (res.missing?.length ? `, missing: ${res.missing.slice(0,5).join(', ')}` : '');
+      uiLog('gc', `GC CREATOR done — created ${c}/${res.requested}, failed ${f}`, c > 0 ? 'info' : 'error');
+      if (c > 0) {
+        const first = res.created[0];
+        if (first?.thread_id) await api(`/api/accounts/${account_id}/thread`, { method: 'POST', body: JSON.stringify({ thread: first.thread_id }) });
+        await reload();
+      }
+    } catch (e) { status.textContent = `error: ${e.message}`; uiLog('gc', e.message, 'error'); }
+  };
+
+  // INSTAGRAM ENGINES panel
+  const DRIVER_ACTIONS = [
+    { key: "health",          cat: "Account",   name: "Health Check",     desc: "verify session is alive" },
+    { key: "user_info",       cat: "Account",   name: "Profile Info",     desc: "pull account profile" },
+    { key: "send_dm",         cat: "Messaging", name: "Send DM",          desc: "one templated spam DM" },
+    { key: "rename_group",    cat: "Group",     name: "Rename Group",     desc: "one templated rename" },
+    { key: "create_group",    cat: "Group",     name: "Create Group",     desc: "min 3 usernames" },
+    { key: "infinitegcnc",    cat: "Loops",     name: "Infinite GCNC",    desc: "rename loop · 90s ±25s" },
+    { key: "infinitemessage", cat: "Loops",     name: "Infinite Message", desc: "dm loop · 180s ±40s" },
+  ];
+  let selectedDriver = "instagrapi";
+  let selectedAction = "health";
+
+  function renderDriverPanel() {
+    document.querySelectorAll(".driver-tab").forEach(t => t.classList.toggle("active", t.dataset.driver === selectedDriver));
+    const host = $("driver-actions");
+    const cats = [...new Set(DRIVER_ACTIONS.map(a => a.cat))];
+    host.innerHTML = cats.map(cat => {
+      const acts = DRIVER_ACTIONS.filter(a => a.cat === cat).map(a =>
+        `<button class="driver-action ${a.key === selectedAction ? 'selected' : ''}" data-action="${a.key}">
+          <span class="name">${a.name}</span>
+          <span class="desc">${a.desc}</span>
+        </button>`).join("");
+      return `<div class="driver-cat">${cat}</div>${acts}`;
+    }).join("");
+    host.querySelectorAll(".driver-action").forEach(b => {
+      b.onclick = () => { selectedAction = b.dataset.action; renderDriverPanel(); };
+    });
+  }
+  document.querySelectorAll(".driver-tab").forEach(t => {
+    t.onclick = () => { selectedDriver = t.dataset.driver; renderDriverPanel(); };
+  });
+
+  $("driver-dispatch-btn").onclick = async () => {
+    const account_id = $("driver-account").value;
+    const thread_id = $("driver-thread").value.trim();
+    const hater = $("driver-text").value.trim();
+    const status = $("driver-status");
+    if (!account_id) return status.textContent = "no session account";
+    const isLoop = selectedAction === "infinitegcnc" || selectedAction === "infinitemessage";
+    if ((isLoop || selectedAction === "send_dm" || selectedAction === "rename_group") && !hater)
+      return status.textContent = "hater name required";
+    if (selectedAction === "create_group" && !hater)
+      return status.textContent = "usernames (comma sep, min 3) required";
+    status.textContent = `${selectedDriver}.${selectedAction} dispatching...`;
+    uiLog("driver", `${selectedDriver}.${selectedAction} -> @${state.accounts.find(a=>a.id===account_id)?.username}`);
+    if (isLoop) {
+      const st = state.stats.find(s => s.account_id === account_id);
+      const kind = selectedAction === "infinitegcnc" ? "rename" : "dm";
+      if (st?.driver_loop_running && st?.driver_loop_kind === kind) {
+        await api(`/api/accounts/${account_id}/loop/stop`, { method: "POST" });
+        status.textContent = `${selectedDriver}.${selectedAction} loop stopped`;
+        uiLog("driver", `${selectedDriver}.${selectedAction} stopped`);
+        await reload(); return;
+      }
+    }
+    const payload = { thread_id, hater, text: hater, title: hater, usernames: hater.split(/[,\s]+/).filter(Boolean) };
+    try {
+      const res = await api("/api/driver/dispatch", { method: "POST", body: JSON.stringify({ driver: selectedDriver, account_id, action: selectedAction, payload }) });
+      if (res.loop) status.textContent = `${selectedDriver}.${selectedAction} loop started — ${res.interval_sec}s ±${res.jitter_sec}s`;
+      else status.textContent = res.ok ? `${selectedDriver}.${selectedAction} ok` : `failed: ${res.error || "unknown"}`;
+      uiLog("driver", `${selectedDriver}.${selectedAction} ${res.ok ? "ok" : "fail"}`, res.ok ? "info" : "error");
+      await reload();
+    } catch (e) { status.textContent = `error: ${e.message}`; uiLog("driver", e.message, "error"); }
+  };
+  renderDriverPanel();
+
+  // ENGINE BUTTON ROUTER
+  document.querySelectorAll('.engine-btn').forEach(btn => {
+    btn.onclick = async () => {
+      const engine = btn.dataset.engine;
+      if (!state.accounts.length) return alert('Add an account first.');
+      const acc = state.accounts.find(a => a.active) || state.accounts[0];
+      if (engine === 'ID LOGIN') { const m = $('login-modal'); m.dataset.accountId = acc.id; $('login-username').value = acc.username || ''; $('login-password').value = ''; $('login-device').value = ''; $('login-status').textContent = ''; openModal('login-modal'); return; }
+      if (engine === 'SPAM ENGINE') { const m = $('spam-modal'); m.dataset.accountId = acc.id; $('spam-hater').value = ''; $('spam-status').textContent = ''; openModal('spam-modal'); return; }
+      if (engine === 'PHOTO SENDER') { const m = $('photo-modal'); m.dataset.accountId = acc.id; $('photo-file').value = ''; $('photo-status').textContent = ''; openModal('photo-modal'); return; }
+      if (engine === 'GCPFP') { const m = $('gcpfp-modal'); m.dataset.accountId = acc.id; $('gcpfp-file').value = ''; $('gcpfp-status').textContent = ''; openModal('gcpfp-modal'); return; }
+      if (engine === 'GCNC LOCK') { const m = $('gcnc-modal'); m.dataset.accountId = acc.id; $('gcnc-hater').value = ''; $('gcnc-status').textContent = ''; openModal('gcnc-modal'); return; }
+      if (engine === 'GC CREATOR') {
+        const sessionAccounts = state.accounts.filter(a => a.sessionid && a.active);
+        if (!sessionAccounts.length) return alert('No active account with sessionid. Authenticate an ID first.');
+        $('gc-account').innerHTML = sessionAccounts.map(a => `<option value="${a.id}" ${a.id === acc.id ? 'selected' : ''}>@${a.username}</option>`).join('');
+        $('gc-users').value = ''; $('gc-title').value = ''; $('gc-count').value = '1'; $('gc-status').textContent = '';
+        openModal('gc-modal'); return;
+      }
+    };
+  });
+
+  (async function boot() {
+    try { await reload(); connDot.style.background = 'green'; footerNote.textContent = 'connected'; uiLog('boot', 'panel connected'); }
+    catch (e) { connDot.style.background = 'red'; footerNote.textContent = `API error: ${e.message}`; uiLog('boot', e.message, 'error'); }
+  })();
+</script>
+</body>
+</html>
